@@ -132,6 +132,33 @@ npm run dev  # Private instance
 npm run dev:public  # Public instance with auth
 ```
 
+### Running locally with Postgres
+
+The public instance needs Postgres. `docker-compose.dev.yml` starts Postgres and Redis only, with the credentials `server:public:watch` expects.
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+
+# Create the tables (there are no migrations, so push the schema)
+cp prisma/schema.postgres.prisma prisma/schema.prisma
+DATABASE_URL="postgresql://syncio:syncio@localhost:5432/syncio" npx prisma db push
+
+npm run dev:public
+
+# Stop the containers. The data stays in the pgdata volume; add -v to delete it.
+docker compose -f docker-compose.dev.yml down
+```
+
+`server:public:watch` uses `localhost` unless you set `DATABASE_URL` or `REDIS_URL`. Set them when Docker publishes its ports on another host, such as a remote Docker host or a tailnet address:
+
+```bash
+DATABASE_URL="postgresql://syncio:syncio@my-docker-host:5432/syncio" \
+REDIS_URL="redis://my-docker-host:6379" \
+npm run dev:public
+```
+
+In public mode the server does not mount `/health`, because the debug routes only load when auth is off. To check that it is up, call any API route: `curl -i http://localhost:4000/api/groups` returns `401` without a token.
+
 ## 🐳 Docker Deployment
 
 ### Public Instance (With Authentication)

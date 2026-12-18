@@ -1,0 +1,23 @@
+# Postgres and Redis for `npm run dev:public` / `server:public:watch`.
+# Credentials match the default DATABASE_URL and REDIS_URL in package.json.
+name: syncio-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: syncio
+      POSTGRES_PASSWORD: syncio
+      POSTGRES_DB: syncio
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
